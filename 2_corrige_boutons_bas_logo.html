@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoSQL City</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+
+  #game-container {
+    width: 100%;
+    height: 100vh;
+    background: url('2.png') center center / cover no-repeat;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── PROFILE PANEL ── */
+  #profile-panel {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: linear-gradient(160deg, #1a6fd4 0%, #1555aa 100%);
+    border: 3px solid #7ec8f7;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    padding: 10px 14px 10px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 260px;
+    max-width: 300px;
+  }
+
+  #profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 3px solid #7ec8f7;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+  }
+
+  #profile-info {
+    flex: 1;
+  }
+
+  #profile-name {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    line-height: 1.2;
+  }
+
+  #profile-level {
+    color: #ffe44d;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 1px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  #profile-xp-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+  }
+
+  #profile-xp-row .star-icon { font-size: 15px; }
+
+  #profile-xp-text {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  #profile-xp-bar-bg {
+    height: 8px;
+    background: rgba(0,0,0,0.35);
+    border-radius: 6px;
+    margin-top: 4px;
+    border: 1px solid rgba(255,255,255,0.2);
+    overflow: hidden;
+  }
+
+  #profile-xp-bar {
+    height: 100%;
+    width: 60%;
+    background: linear-gradient(90deg, #ffe44d, #ffb800);
+    border-radius: 6px;
+    box-shadow: 0 0 6px rgba(255,200,0,0.6);
+  }
+
+  /* ── RESOURCES BAR ── */
+  #resources-bar {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: linear-gradient(160deg, #1a6fd4 0%, #1555aa 100%);
+    border: 3px solid #7ec8f7;
+    border-radius: 30px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .resource-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  .resource-icon { font-size: 20px; }
+
+  .resource-add {
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #5de05d, #2db82d);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  .resource-divider {
+    width: 2px;
+    height: 22px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 2px;
+  }
+
+  /* ── DAILY REWARD ── */
+  #daily-reward {
+    position: absolute;
+    top: 100px;
+    right: 16px;
+    background: linear-gradient(160deg, #1a6fd4 0%, #1555aa 100%);
+    border: 3px solid #7ec8f7;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: absolute;
+  }
+
+  #daily-reward {
+    top: 100px;
+    right: 16px;
+  }
+
+  #daily-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #e53935;
+    color: #fff;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+
+  #daily-gift-icon { font-size: 32px; }
+
+  #daily-text {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    line-height: 1.3;
+  }
+
+  #btn-recuperer {
+    background: linear-gradient(180deg, #5de05d 0%, #2db82d 60%, #1a9a1a 100%);
+    border: 2px solid #9fffab;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 6px 14px;
+    cursor: pointer;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: transform 0.1s, box-shadow 0.1s;
+    white-space: nowrap;
+  }
+
+  #btn-recuperer:hover { transform: scale(1.05); }
+
+  /* ── QUARTIER PANELS ── */
+  .quartier-panel {
+    position: absolute;
+    border-radius: 16px;
+    border: 3px solid rgba(255,255,255,0.6);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+    padding: 8px 12px;
+    min-width: 130px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .quartier-panel:hover { transform: scale(1.04); }
+
+  .quartier-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    line-height: 1;
+  }
+
+  .quartier-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .quartier-type {
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    line-height: 1.1;
+  }
+
+  .quartier-tech {
+    font-size: 12px;
+    color: rgba(255,255,255,0.9);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  .lock-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.25);
+    border-radius: 13px;
+    pointer-events: none;
+  }
+
+  .lock-icon { font-size: 36px; opacity: 0.9; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+
+  /* Q1 – green */
+  #q1 {
+    background: linear-gradient(160deg, #3dba4a 0%, #217a2b 100%);
+    top: 36%;
+    left: 4%;
+  }
+
+  /* Q2 – purple */
+  #q2 {
+    background: linear-gradient(160deg, #8f45d6 0%, #5c1f9a 100%);
+    top: 36%;
+    left: 24%;
+  }
+
+  /* Q3 – blue */
+  #q3 {
+    background: linear-gradient(160deg, #2284e0 0%, #1155a0 100%);
+    top: 37%;
+    right: 25%;
+  }
+
+  /* Q4 – orange/brown */
+  #q4 {
+    background: linear-gradient(160deg, #c87020 0%, #8a4810 100%);
+    top: 37%;
+    right: 8%;
+  }
+
+  /* ── MAIN BUTTONS ── */
+  #main-buttons {
+    position: absolute;
+    top: 63%;              /* boutons placés clairement en bas du logo NoSQL City */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 275px;
+    align-items: center;
+  }
+
+  .game-btn {
+    width: 100%;
+    height: 50px;          /* hauteur réduite */
+    border-radius: 26px;
+    border: none;
+    font-size: 18px;       /* texte réduit */
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.45);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    transition: transform 0.1s, box-shadow 0.1s;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.5px;
+  }
+
+  .game-btn::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 15%;
+    width: 70%;
+    height: 40%;
+    background: rgba(255,255,255,0.22);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .game-btn:hover { transform: scale(1.04); }
+  .game-btn:active { transform: scale(0.97); }
+
+  .game-btn .btn-icon { font-size: 22px; }
+
+  #btn-jouer {
+    background: linear-gradient(180deg, #5de05d 0%, #2db82d 55%, #1c8c1c 100%);
+    border: 3px solid #9fffab;
+    box-shadow: 0 6px 18px rgba(30,120,30,0.6), inset 0 2px 0 rgba(255,255,255,0.3);
+    height: 56px;          /* Jouer reste un peu plus grand */
+    font-size: 20px;
+  }
+
+  #btn-continuer {
+    background: linear-gradient(180deg, #3da4f0 0%, #1a7ad4 55%, #0e5aa8 100%);
+    border: 3px solid #90d8ff;
+    box-shadow: 0 5px 15px rgba(20,90,180,0.55), inset 0 2px 0 rgba(255,255,255,0.25);
+  }
+
+  #btn-parametres {
+    background: linear-gradient(180deg, #9c5de0 0%, #7230b8 55%, #541a90 100%);
+    border: 3px solid #c890ff;
+    box-shadow: 0 5px 15px rgba(100,40,180,0.55), inset 0 2px 0 rgba(255,255,255,0.25);
+  }
+
+  #btn-quitter {
+    background: linear-gradient(180deg, #f05050 0%, #c42020 55%, #921010 100%);
+    border: 3px solid #ff9090;
+    box-shadow: 0 5px 15px rgba(160,30,30,0.55), inset 0 2px 0 rgba(255,255,255,0.25);
+  }
+
+  /* ── BOTTOM BUTTONS ── */
+  #bottom-bar {
+    position: absolute;
+    bottom: 16px;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+
+  .bottom-btn {
+    background: linear-gradient(160deg, #2284e0 0%, #1155a0 100%);
+    border: 3px solid #7ec8f7;
+    border-radius: 14px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    box-shadow: 0 5px 14px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: transform 0.1s;
+    position: relative;
+    min-width: 72px;
+  }
+
+  .bottom-btn:hover { transform: scale(1.06); }
+
+  .bottom-btn .bb-icon { font-size: 22px; }
+
+  #btn-news {
+    flex-direction: row;
+    gap: 6px;
+    min-width: auto;
+    align-items: center;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  .news-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #e53935;
+    color: #fff;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+
+  #bottom-right-btns {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+</style>
+</head>
+<body>
+<div id="game-container">
+
+  <!-- PROFILE PANEL -->
+  <div id="profile-panel">
+    <img id="profile-avatar" src="0.png" alt="Avatar Idi">
+    <div id="profile-info">
+      <div id="profile-name">Idi – Débutante</div>
+      <div id="profile-level">Niveau 12</div>
+      <div id="profile-xp-row">
+        <span class="star-icon">⭐</span>
+        <span id="profile-xp-text">1200 / 2000</span>
+      </div>
+      <div id="profile-xp-bar-bg">
+        <div id="profile-xp-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESOURCES BAR -->
+  <div id="resources-bar">
+    <div class="resource-item">
+      <span class="resource-icon">🪙</span>
+      <span>12 450</span>
+      <div class="resource-add">+</div>
+    </div>
+    <div class="resource-divider"></div>
+    <div class="resource-item">
+      <span class="resource-icon">💎</span>
+      <span>325</span>
+      <div class="resource-add">+</div>
+    </div>
+    <div class="resource-divider"></div>
+    <div class="resource-item">
+      <span class="resource-icon">⭐</span>
+      <span>48</span>
+    </div>
+  </div>
+
+  <!-- DAILY REWARD -->
+  <div id="daily-reward" style="position:absolute;">
+    <div id="daily-badge">1</div>
+    <span id="daily-gift-icon">🎁</span>
+    <div id="daily-text">Récompense<br>quotidienne !</div>
+    <button id="btn-recuperer" onclick="alert('Récompense récupérée !')">Récupérer</button>
+  </div>
+
+  <!-- QUARTIER 1 – DOCUMENT / MongoDB (unlocked) -->
+  <div id="q1" class="quartier-panel">
+    <div class="quartier-num">1</div>
+    <div class="quartier-label">Quartier</div>
+    <div class="quartier-type">DOCUMENT</div>
+    <div class="quartier-tech">🍃 MongoDB</div>
+  </div>
+
+  <!-- QUARTIER 2 – CLÉ-VALEUR / Redis (locked) -->
+  <div id="q2" class="quartier-panel" onclick="alert('Quartier verrouillé, termine d\'abord les missions précédentes.')">
+    <div class="quartier-num">2</div>
+    <div class="quartier-label">Quartier</div>
+    <div class="quartier-type">CLÉ-VALEUR</div>
+    <div class="quartier-tech">🔴 Redis</div>
+  </div>
+
+  <!-- QUARTIER 3 – GRAPHE / Neo4j (locked) -->
+  <div id="q3" class="quartier-panel" onclick="alert('Quartier verrouillé, termine d\'abord les missions précédentes.')">
+    <div class="quartier-num">3</div>
+    <div class="quartier-label">Quartier</div>
+    <div class="quartier-type">GRAPHE</div>
+    <div class="quartier-tech">🔵 Neo4j</div>
+  </div>
+
+  <!-- QUARTIER 4 – COLONNES / Cassandra (locked) -->
+  <div id="q4" class="quartier-panel" onclick="alert('Quartier verrouillé, termine d\'abord les missions précédentes.')">
+    <div class="quartier-num">4</div>
+    <div class="quartier-label">Quartier</div>
+    <div class="quartier-type">COLONNES</div>
+    <div class="quartier-tech">👁 Cassandra</div>
+  </div>
+
+  <!-- MAIN BUTTONS -->
+  <div id="main-buttons">
+    <button id="btn-jouer" class="game-btn" onclick="alert('Bienvenue dans NoSQL City !')">
+      <span class="btn-icon">▶</span> Jouer
+    </button>
+    <button id="btn-continuer" class="game-btn" onclick="alert('Reprise de la partie...')">
+      <span class="btn-icon">💾</span> Continuer
+    </button>
+    <button id="btn-parametres" class="game-btn" onclick="alert('Ouverture des paramètres...')">
+      <span class="btn-icon">⚙️</span> Paramètres
+    </button>
+    <button id="btn-quitter" class="game-btn" onclick="alert('Fermeture du jeu...')">
+      <span class="btn-icon">🚪</span> Quitter
+    </button>
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div id="bottom-bar">
+    <button class="bottom-btn" id="btn-news">
+      <span>📣</span>
+      <span>Nouveautés !</span>
+      <div class="news-badge">2</div>
+    </button>
+
+    <div id="bottom-right-btns">
+      <button class="bottom-btn">
+        <span class="bb-icon">🏆</span>
+        <span>Classements</span>
+      </button>
+      <button class="bottom-btn">
+        <span class="bb-icon">📖</span>
+        <span>Missions</span>
+      </button>
+      <button class="bottom-btn">
+        <span class="bb-icon">🛡️</span>
+        <span>Badges</span>
+      </button>
+      <button class="bottom-btn">
+        <span class="bb-icon">❓</span>
+        <span>Aide</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
